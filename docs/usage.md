@@ -1,6 +1,6 @@
 # Usage
 
-`learn` is a terminal study assistant. While it runs, copy any passage
+`select-study` is a terminal study assistant. While it runs, copy any passage
 (Ctrl+C) in any PDF or EPUB reader — the tool grabs it from the Wayland
 clipboard, cleans up PDF copy artifacts, and streams an explanation from a
 local Ollama model into your terminal.
@@ -17,25 +17,25 @@ local Ollama model into your terminal.
 ## Install
 
 ```bash
-cd ~/Desktop/learn
+cd ~/Desktop/select-study
 python3 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-This registers the `learn` command inside the venv
-(`.venv/bin/learn`, or plain `learn` after `source .venv/bin/activate`).
+This registers the `select-study` command inside the venv
+(`.venv/bin/select-study`, or plain `select-study` after `source .venv/bin/activate`).
 
 ## Running
 
 ```bash
-.venv/bin/learn                          # defaults: ollama/gemma4:latest, explain mode
-.venv/bin/learn --topic "thermodynamics" # tell the model what subject you study
-.venv/bin/learn --mode eli5              # simplest-possible explanations
-.venv/bin/learn --mode summarize         # bullet-point summaries
-.venv/bin/learn --model llama3.2:3b      # any pulled Ollama model
-.venv/bin/learn --no-notes               # don't write notes files
-.venv/bin/learn --min-length 40          # ignore copies shorter than 40 chars
-.venv/bin/learn --notes-dir ~/study      # notes location (default: ./notes)
+.venv/bin/select-study                          # defaults: ollama/gemma4:latest, explain mode
+.venv/bin/select-study --topic "thermodynamics" # tell the model what subject you study
+.venv/bin/select-study --mode eli5              # simplest-possible explanations
+.venv/bin/select-study --mode summarize         # bullet-point summaries
+.venv/bin/select-study --model llama3.2:3b      # any pulled Ollama model
+.venv/bin/select-study --no-notes               # don't write notes files
+.venv/bin/select-study --min-length 40          # ignore copies shorter than 40 chars
+.venv/bin/select-study --notes-dir ~/study      # notes location (default: ./notes)
 ```
 
 ## Providers
@@ -51,8 +51,8 @@ from the model name):
 ```bash
 # Gemini API instead of a local model
 export GEMINI_API_KEY=...        # https://aistudio.google.com/apikey
-learn --provider gemini          # gemini-2.5-flash
-learn --model gemini-2.5-pro     # a gemini-* model implies --provider gemini
+select-study --provider gemini          # gemini-2.5-flash
+select-study --model gemini-2.5-pro     # a gemini-* model implies --provider gemini
 ```
 
 `GOOGLE_API_KEY` is also accepted. Note that with Gemini your copied
@@ -60,7 +60,7 @@ passages leave the machine — use Ollama if the material must stay local.
 
 ## Workflow
 
-1. Start `learn` in a terminal, open your book in any reader next to it.
+1. Start `select-study` in a terminal, open your book in any reader next to it.
 2. Select and copy a paragraph. Within about a second the cleaned passage
    appears in a panel, a `Thinking about '…'` spinner shows while the model
    warms up (slow local models can take 30–60 s to the first token), and the
@@ -115,7 +115,7 @@ spaced-repetition workflow.
 | `summarize` | 2–4 bullet points of key claims plus why it matters |
 
 Modes are just different system prompts — add your own in
-`src/learn/prompts.py` (`MODES` dict) and they appear in `--mode`
+`src/select_study/prompts.py` (`MODES` dict) and they appear in `--mode`
 automatically.
 
 ## Performance
@@ -123,5 +123,5 @@ automatically.
 Explanation speed is entirely the model's. `gemma4:latest` (9.6 GB) takes
 roughly a minute per passage on this machine (it doesn't fit in GPU memory,
 so it runs mostly on CPU). For faster turnaround either pull a smaller local
-model (`ollama pull llama3.2:3b`, then `learn --model llama3.2:3b`) or use
-the Gemini API (`learn --provider gemini`).
+model (`ollama pull llama3.2:3b`, then `select-study --model llama3.2:3b`) or use
+the Gemini API (`select-study --provider gemini`).

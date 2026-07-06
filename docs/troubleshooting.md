@@ -28,7 +28,7 @@ Export a key before starting (get one at https://aistudio.google.com/apikey):
 
 ```bash
 export GEMINI_API_KEY=...
-learn --provider gemini
+select-study --provider gemini
 ```
 
 ## `error: The google-genai package is not installed`
@@ -60,7 +60,7 @@ and see what it says.
   support added.
 - Only text is watched. Copying images or rich-content-only selections is
   ignored.
-- Whatever was on the clipboard **before** `learn` started is treated as
+- Whatever was on the clipboard **before** `select-study` started is treated as
   baseline and deliberately not explained — copy something new.
 - Very short selections are filtered; lower the threshold with
   `--min-length 5` if you want single terms explained.
@@ -71,7 +71,7 @@ minute per passage on modest hardware. Options:
 
 ```bash
 ollama pull llama3.2:3b
-learn --model llama3.2:3b
+select-study --model llama3.2:3b
 ```
 
 Smaller models answer in seconds; quality is usually fine for
@@ -90,7 +90,7 @@ far, marked `*(interrupted)*`.
 ## Garbled characters in passages
 `textproc.clean()` fixes common PDF artifacts (ligatures ﬁ/ﬂ, soft hyphens,
 line-break hyphenation). If your reader produces others, add replacements to
-`LIGATURES` in `src/learn/textproc.py`.
+`LIGATURES` in `src/select_study/textproc.py`.
 
 ## Wayland watch mode error (development note)
 If you change `clipboard.py` to use `wl-paste --watch` and see

@@ -116,11 +116,11 @@ notes before exit.
 
 ## Testing
 
-No test suite yet. Verified manually (see git-less project — rerun as needed):
+No test suite yet. Verified manually — rerun as needed:
 
 - `textproc`: hyphenation, ligature, line-join and all filter branches via a
   `python -c` script.
 - `llm`: standalone streamed explanation against the live server.
 - `notes`: two records into a temp dir, checked markdown output.
-- End-to-end: `learn` run headless with `--notes-dir` in a scratch dir,
+- End-to-end: `select-study` run headless with `--notes-dir` in a scratch dir,
   passages injected with `wl-copy`, output log and notes file asserted.

@@ -1,7 +1,7 @@
-# learn
+# select-study
 
 A terminal study assistant. Run it, then read any PDF/EPUB in any application —
-every time you copy a passage (Ctrl+C), `learn` grabs it from the clipboard,
+every time you copy a passage (Ctrl+C), `select-study` grabs it from the clipboard,
 cleans up the PDF line-break mess, and streams an explanation from a local
 Ollama model into your terminal. You can ask follow-up questions about each
 passage, and everything is saved to per-day markdown notes.
@@ -17,7 +17,7 @@ passage, and everything is saved to per-day markdown notes.
 ## Install
 
 ```bash
-cd ~/Desktop/learn
+cd ~/Desktop/select-study
 python3 -m venv .venv
 .venv/bin/pip install -e .
 ```
@@ -25,12 +25,12 @@ python3 -m venv .venv
 ## Usage
 
 ```bash
-.venv/bin/learn                          # defaults: local ollama, gemma4, explain mode
-.venv/bin/learn --topic "thermodynamics" # give the model subject context
-.venv/bin/learn --mode eli5              # simplest-possible explanations
-.venv/bin/learn --mode summarize         # bullet-point summaries
-.venv/bin/learn --model qwen2.5-coder:7b # different Ollama model
-.venv/bin/learn --no-notes               # don't write notes files
+.venv/bin/select-study                          # defaults: local ollama, gemma4, explain mode
+.venv/bin/select-study --topic "thermodynamics" # give the model subject context
+.venv/bin/select-study --mode eli5              # simplest-possible explanations
+.venv/bin/select-study --mode summarize         # bullet-point summaries
+.venv/bin/select-study --model qwen2.5-coder:7b # different Ollama model
+.venv/bin/select-study --no-notes               # don't write notes files
 ```
 
 ### Using the Google Gemini API instead of local Ollama
@@ -38,8 +38,8 @@ python3 -m venv .venv
 ```bash
 .venv/bin/pip install -e ".[gemini]"     # once
 export GEMINI_API_KEY=...                # from https://aistudio.google.com/apikey
-.venv/bin/learn --provider gemini                  # default: gemini-2.5-flash
-.venv/bin/learn --model gemini-2.5-pro             # gemini-* models auto-select the provider
+.venv/bin/select-study --provider gemini                  # default: gemini-2.5-flash
+.venv/bin/select-study --model gemini-2.5-pro             # gemini-* models auto-select the provider
 ```
 
 Then switch to your reader and copy a paragraph. In the terminal:
@@ -51,7 +51,7 @@ Then switch to your reader and copy a paragraph. In the terminal:
 
 Copies are ignored when they are shorter than `--min-length` (default 20
 characters), identical to the previous copy, a bare URL/path, or text copied
-from `learn`'s own output.
+from `select-study`'s own output.
 
 ## Notes
 

@@ -1,4 +1,4 @@
-"""learn — watch the clipboard, explain what you copy via a local Ollama model."""
+"""select-study — watch the clipboard, explain what you copy via a local Ollama model."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ console = Console()
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="learn",
+        prog="select-study",
         description="Copy text in any PDF/EPUB reader; get an explanation here.",
     )
     parser.add_argument(
@@ -45,7 +45,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--notes-dir", type=Path, default=Path("notes"),
         help="directory for per-day markdown notes",
     )
-    parser.add_argument("--version", action="version", version=f"learn {__version__}")
+    parser.add_argument("--version", action="version", version=f"select-study {__version__}")
     return parser.parse_args(argv)
 
 
@@ -115,7 +115,7 @@ def run(args: argparse.Namespace) -> int:
     notebook = None if args.no_notes else notes.NoteBook(args.notes_dir)
     snippets = textproc.SnippetFilter(min_length=args.min_length)
     console.print(
-        f"[bold]📋 learn[/bold] — watching clipboard "
+        f"[bold]📋 select-study[/bold] — watching clipboard "
         f"(model: [cyan]{args.provider}/{args.model}[/cyan], mode: {args.mode}"
         + (f", topic: {args.topic}" if args.topic else "")
         + "). Copy text to begin, Ctrl+C to quit."

@@ -1,11 +1,11 @@
 ---
-name: learn-app
-description: How to run, test, and develop the `learn` CLI in this repo — a Wayland clipboard-watching study assistant that explains copied PDF/EPUB text via Ollama or the Gemini API. Use when running the app, verifying changes, or debugging clipboard/model issues.
+name: select-study-app
+description: How to run, test, and develop the `select-study` CLI in this repo — a Wayland clipboard-watching study assistant that explains copied PDF/EPUB text via Ollama or the Gemini API. Use when running the app, verifying changes, or debugging clipboard/model issues.
 ---
 
-# Developing and testing `learn`
+# Developing and testing `select-study`
 
-`learn` watches the Wayland clipboard; every new copy is cleaned
+`select-study` watches the Wayland clipboard; every new copy is cleaned
 (`textproc.clean`), filtered (`SnippetFilter`), explained by a streaming LLM
 backend (`llm.py`: Ollama or Gemini), shown via rich, and appended to
 per-day markdown notes (`notes.py`). Full design: `docs/architecture.md`.
@@ -14,18 +14,18 @@ per-day markdown notes (`notes.py`). Full design: `docs/architecture.md`.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[gemini]"
-.venv/bin/learn                    # ollama/gemma4:latest (needs ollama serve)
-.venv/bin/learn --provider gemini  # needs GEMINI_API_KEY exported
+.venv/bin/select-study                    # ollama/gemma4:latest (needs ollama serve)
+.venv/bin/select-study --provider gemini  # needs GEMINI_API_KEY exported
 ```
 
 Editable install: code changes apply on next start, no reinstall. A running
-`learn` process must be restarted to pick them up.
+`select-study` process must be restarted to pick them up.
 
 ## Headless end-to-end test (no PDF reader needed)
 
 ```bash
 OUT=$(mktemp -d)
-.venv/bin/learn --notes-dir $OUT/notes < /dev/null > $OUT/log 2>&1 &
+.venv/bin/select-study --notes-dir $OUT/notes < /dev/null > $OUT/log 2>&1 &
 sleep 2
 wl-copy "Some paragraph of at least twenty characters to explain."
 # wait for generation (gemma4 ≈ 60s on this machine), then:
@@ -56,17 +56,17 @@ Facts the test relies on:
 - gemma4 runs 68% CPU / 32% GPU here (10 GB model, small GPU): ~60 s per
   answer. For quick iteration use `--model llama3.2:3b` (if pulled) or
   `--provider gemini`.
-- Quick component checks without the clipboard: import `learn.textproc` /
-  `learn.llm` / `learn.notes` directly in `.venv/bin/python` snippets;
+- Quick component checks without the clipboard: import `select_study.textproc` /
+  `select_study.llm` / `select_study.notes` directly in `.venv/bin/python` snippets;
   `llm.Conversation(backend, model, mode, topic)` streams standalone.
 
 ## File map
 
 | File | Owns |
 |---|---|
-| `src/learn/cli.py` | arg parsing, event loop, rich UI, interrupt-safe note flushing |
-| `src/learn/clipboard.py` | polling watcher thread → `queue.Queue` |
-| `src/learn/textproc.py` | PDF copy cleanup + skip filters |
-| `src/learn/llm.py` | `OllamaBackend`, `GeminiBackend`, `Conversation`, `DEFAULT_MODELS` |
-| `src/learn/prompts.py` | mode → system prompt (`MODES` dict; add modes here) |
-| `src/learn/notes.py` | per-day markdown study log |
+| `src/select_study/cli.py` | arg parsing, event loop, rich UI, interrupt-safe note flushing |
+| `src/select_study/clipboard.py` | polling watcher thread → `queue.Queue` |
+| `src/select_study/textproc.py` | PDF copy cleanup + skip filters |
+| `src/select_study/llm.py` | `OllamaBackend`, `GeminiBackend`, `Conversation`, `DEFAULT_MODELS` |
+| `src/select_study/prompts.py` | mode → system prompt (`MODES` dict; add modes here) |
+| `src/select_study/notes.py` | per-day markdown study log |
