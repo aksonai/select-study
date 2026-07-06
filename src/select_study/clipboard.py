@@ -31,6 +31,10 @@ def _read_clipboard() -> str:
 
 
 class ClipboardWatcher:
+    # transient wl-paste hiccups happen (e.g. the clipboard owner is busy or
+    # exits mid-transfer); only give up when they persist
+    MAX_CONSECUTIVE_FAILURES = 5
+
     def __init__(self, interval: float = 0.7) -> None:
         if shutil.which("wl-paste") is None:
             raise ClipboardError(
@@ -38,39 +42,14 @@ class ClipboardWatcher:
             )
         self.interval = interval
         self.entries: queue.Queue[str] = queue.Queue()
+        self.error: str | None = None
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._failed = False
-        self.error: str | None = None
 
     def start(self) -> None:
         self._thread = threading.Thread(target=self._poll_loop, daemon=True)
         self._thread.start()
-
-    def _poll_loop(self) -> None:
-        max_consecutive_failures = 5
-        failures = 0
-        try:
-            last = _read_clipboard()  # baseline: ignore whatever is already copied
-        except Exception:
-            last = ""
-        while not self._stop.wait(self.interval):
-            try:
-                current = _read_clipboard()
-                failures = 0
-            except Exception as exc:
-                # transient wl-paste hiccups happen (e.g. the clipboard owner
-                # is busy or exits mid-transfer); only give up if persistent
-                failures += 1
-                if failures >= max_consecutive_failures:
-                    self.error = f"{type(exc).__name__}: {exc}"
-                    self._failed = True
-                    return
-                continue
-            if current != last:
-                last = current
-                if current.strip():
-                    self.entries.put(current)
 
     def get(self, timeout: float | None = None) -> str | None:
         """Return the next clipboard entry, or None on timeout."""
@@ -84,3 +63,28 @@ class ClipboardWatcher:
 
     def alive(self) -> bool:
         return not self._failed and self._thread is not None and self._thread.is_alive()
+
+    def _poll_loop(self) -> None:
+        last = self._safe_read() or ""  # baseline: ignore what's already copied
+        failures = 0
+        while not self._stop.wait(self.interval):
+            current = self._safe_read()
+            if current is None:
+                failures += 1
+                if failures >= self.MAX_CONSECUTIVE_FAILURES:
+                    self._failed = True
+                    return
+                continue
+            failures = 0
+            if current != last:
+                last = current
+                if current.strip():
+                    self.entries.put(current)
+
+    def _safe_read(self) -> str | None:
+        """Read the clipboard; on failure record the error and return None."""
+        try:
+            return _read_clipboard()
+        except Exception as exc:
+            self.error = f"{type(exc).__name__}: {exc}"
+            return None
