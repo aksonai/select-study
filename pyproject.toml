@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "learn"
+version = "0.1.0"
+description = "Clipboard-to-Ollama study assistant: copy text in any PDF/EPUB reader, get an explanation in your terminal."
+requires-python = ">=3.10"
+dependencies = [
+    "ollama>=0.4",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0"]
+
+[project.scripts]
+learn = "learn.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
